@@ -34,7 +34,9 @@ async function loadAnnouncements() {
     count.textContent = items.length;
     status.textContent = items.length ? "Лента обновлена." : "Объявлений пока нет.";
   } catch (error) {
-    // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
+    count.textContent = "—";
+    status.textContent = "Не удалось загрузить объявления. Попробуйте обновить ленту.";
+    status.classList.add("error");
     console.error(error);
   } finally {
     reload.disabled = false;
