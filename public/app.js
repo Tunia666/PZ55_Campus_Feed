@@ -43,4 +43,4 @@ async function loadAnnouncements() {
   }
 }
 reload.addEventListener("click", loadAnnouncements);
-// TODO 7: загрузите данные при первом открытии страницы.
+loadAnnouncements();
