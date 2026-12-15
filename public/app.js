@@ -28,12 +28,25 @@ async function loadAnnouncements() {
   list.replaceChildren();
   try {
     // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
+    const response = await fetch("/api/announcements");
     // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
+    if (!response.ok) {
+      throw new Error("Ошибка сервера: ${response.status}")
+    }
     // TODO 3: получите JSON и извлеките массив items.
+    const data = await response.json();
+    const items Array.isArray(data) ? data : data.items ?? [];
     // TODO 4: создайте карточки через makeCard и добавьте их в list.
+    const cards = items.map((item) => makeCard(item));
+    list.append(...cards);
     // TODO 5: обновите count и status (учтите пустой массив).
+    count.textContent = items.length;
+    status.textContent =
+     items.length === 0 ? "Объявлений пока нет." : "Объявления загружены."; 
   } catch (error) {
     // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
+    status.textContent = 'Не удалось загрузить объявления. Попробуйте снова.';
+    status.classList.add("error")
     console.error(error);
   } finally {
     reload.disabled = false;
@@ -41,3 +54,4 @@ async function loadAnnouncements() {
 }
 reload.addEventListener("click", loadAnnouncements);
 // TODO 7: загрузите данные при первом открытии страницы.
+loadAnnouncements();
