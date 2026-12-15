@@ -28,7 +28,7 @@ async function loadAnnouncements() {
   list.replaceChildren();
   try {
     const response = await fetch("/api/announcements");
-    // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     // TODO 3: получите JSON и извлеките массив items.
     // TODO 4: создайте карточки через makeCard и добавьте их в list.
     // TODO 5: обновите count и status (учтите пустой массив).
