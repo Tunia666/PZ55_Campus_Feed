@@ -29,7 +29,7 @@ async function loadAnnouncements() {
   try {
     const response = await fetch("/api/announcements");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    // TODO 3: получите JSON и извлеките массив items.
+    const { items } = await response.json();
     // TODO 4: создайте карточки через makeCard и добавьте их в list.
     // TODO 5: обновите count и status (учтите пустой массив).
   } catch (error) {
