@@ -2,6 +2,7 @@ const list = document.querySelector("#list");
 const status = document.querySelector("#status");
 const count = document.querySelector("#count");
 const reload = document.querySelector("#reload");
+
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "item";
@@ -21,23 +22,38 @@ function makeCard(item) {
   card.append(meta, title, desc);
   return card;
 }
+
 async function loadAnnouncements() {
   status.textContent = "Загрузка объявлений…";
   status.classList.remove("error");
   reload.disabled = true;
   list.replaceChildren();
+
   try {
-    // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
-    // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
-    // TODO 3: получите JSON и извлеките массив items.
-    // TODO 4: создайте карточки через makeCard и добавьте их в list.
-    // TODO 5: обновите count и status (учтите пустой массив).
+    const response = await fetch("/api/announcements");
+
+    if (!response.ok) {
+      throw new Error(`Ошибка сервера: HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    const cards = items.map((item) => makeCard(item));
+    list.replaceChildren(...cards);
+    count.textContent = items.length;
+    if (items.length === 0) {
+      status.textContent = "Объявлений пока нет.";
+    } else {
+      status.textContent = `Загружено объявлений: ${items.length}`;
+    }
   } catch (error) {
-    // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
+    status.textContent = "Не удалось загрузить объявления. Проверьте сервер.";
+    status.classList.add("error");
+    count.textContent = "0";
     console.error(error);
   } finally {
     reload.disabled = false;
   }
 }
+
 reload.addEventListener("click", loadAnnouncements);
-// TODO 7: загрузите данные при первом открытии страницы.
+loadAnnouncements();
