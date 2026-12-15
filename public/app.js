@@ -31,7 +31,8 @@ async function loadAnnouncements() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const { items } = await response.json();
     list.append(...items.map(makeCard));
-    // TODO 5: обновите count и status (учтите пустой массив).
+    count.textContent = items.length;
+    status.textContent = items.length ? "Лента обновлена." : "Объявлений пока нет.";
   } catch (error) {
     // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
     console.error(error);
