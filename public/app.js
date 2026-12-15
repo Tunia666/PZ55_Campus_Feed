@@ -2,6 +2,9 @@ const list = document.querySelector("#list");
 const status = document.querySelector("#status");
 const count = document.querySelector("#count");
 const reload = document.querySelector("#reload");
+const important = document.querySelector("#important");
+let announcements = [];
+
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "item";
@@ -21,20 +24,35 @@ function makeCard(item) {
   card.append(meta, title, desc);
   return card;
 }
+
+function renderAnnouncements() {
+  const visible = important.checked
+    ? announcements.filter(item => item.category === "Важно")
+    : announcements;
+  list.replaceChildren(...visible.map(makeCard));
+  count.textContent = visible.length;
+  if (!visible.length) {
+    status.textContent = important.checked ? "Важных объявлений нет." : "Объявлений пока нет.";
+  } else {
+    status.textContent = important.checked ? "Показаны только важные объявления." : "Лента обновлена.";
+  }
+}
+
 async function loadAnnouncements() {
   status.textContent = "Загрузка объявлений…";
   status.classList.remove("error");
   reload.disabled = true;
+  important.disabled = true;
+  count.textContent = "—";
   list.replaceChildren();
   try {
     const response = await fetch("/api/announcements");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const { items } = await response.json();
-    list.append(...items.map(makeCard));
-    count.textContent = items.length;
-    status.textContent = items.length ? "Лента обновлена." : "Объявлений пока нет.";
+    announcements = items;
+    renderAnnouncements();
+    important.disabled = false;
   } catch (error) {
-    count.textContent = "—";
     status.textContent = "Не удалось загрузить объявления. Попробуйте обновить ленту.";
     status.classList.add("error");
     console.error(error);
@@ -42,5 +60,6 @@ async function loadAnnouncements() {
     reload.disabled = false;
   }
 }
+important.addEventListener("change", renderAnnouncements);
 reload.addEventListener("click", loadAnnouncements);
 loadAnnouncements();
