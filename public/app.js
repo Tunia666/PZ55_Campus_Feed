@@ -27,7 +27,7 @@ async function loadAnnouncements() {
   reload.disabled = true;
   list.replaceChildren();
   try {
-    // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
+    const response = await fetch("/api/announcements");
     // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
     // TODO 3: получите JSON и извлеките массив items.
     // TODO 4: создайте карточки через makeCard и добавьте их в list.
